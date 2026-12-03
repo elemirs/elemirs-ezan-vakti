@@ -17,6 +17,7 @@ Menüye tıklayınca günün vakitleri açılır, sıradaki vakit kalın yazıl�
 - Geri sayım Türkiye saatine göre yapılır, Mac başka saat dilimindeyse de doğru kalır.
 - Güneş vakti için ezan okunmadığından geri sayımda atlanır, listede görünür.
 - İsteğe bağlı olarak oturum açılınca başlar.
+- Kerahat vakti uyarısı: güneş doğduktan sonra, öğle ve akşam vaktinden önce ayarlanan süre (varsayılan 45 dk) boyunca vakit adının soluna kırmızı nokta konur, kerahat girince bildirim gelir. Süre menüdeki **Kerahat süresi** bölümünden değiştirilir ya da kapatılır.
 
 ## Kurulum
 

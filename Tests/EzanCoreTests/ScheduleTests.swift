@@ -98,4 +98,45 @@ final class ScheduleTests: XCTestCase {
         XCTAssertEqual(next?.prayer, .imsak)
         XCTAssertEqual(next?.date, at("2026-11-09T06:10:00"))
     }
+
+    func testKerahatWindowsFollowSunriseZenithAndSunset() {
+        let windows = Schedule(days: [day1]).kerahatWindows(on: day1, minutes: 45)
+        XCTAssertEqual(windows.map(\.kind), [.sunrise, .zenith, .sunset])
+        XCTAssertEqual(windows[0].start, at("2026-11-08T07:36:00"))
+        XCTAssertEqual(windows[0].end, at("2026-11-08T08:21:00"))
+        XCTAssertEqual(windows[1].start, at("2026-11-08T12:08:00"))
+        XCTAssertEqual(windows[1].end, at("2026-11-08T12:53:00"))
+        XCTAssertEqual(windows[2].start, at("2026-11-08T17:15:00"))
+        XCTAssertEqual(windows[2].end, at("2026-11-08T18:00:00"))
+    }
+
+    func testKerahatAtUsesConfiguredDuration() {
+        let schedule = Schedule(days: [day1, day2])
+        XCTAssertEqual(schedule.kerahat(at: at("2026-11-08T17:45:00"), minutes: 20)?.kind, .sunset)
+        XCTAssertNil(schedule.kerahat(at: at("2026-11-08T17:35:00"), minutes: 20))
+        XCTAssertNil(schedule.kerahat(at: at("2026-11-08T18:00:00"), minutes: 45))
+        XCTAssertNil(schedule.kerahat(at: at("2026-11-08T17:45:00"), minutes: 0))
+    }
+
+    func testNextKerahatChange() {
+        let schedule = Schedule(days: [day1, day2])
+        XCTAssertEqual(
+            schedule.nextKerahatChange(after: at("2026-11-08T10:00:00"), minutes: 45),
+            at("2026-11-08T12:08:00"))
+        XCTAssertEqual(
+            schedule.nextKerahatChange(after: at("2026-11-08T12:10:00"), minutes: 45),
+            at("2026-11-08T12:53:00"))
+        XCTAssertEqual(
+            schedule.nextKerahatChange(after: at("2026-11-08T20:00:00"), minutes: 45),
+            at("2026-11-09T07:37:00"))
+        XCTAssertNil(schedule.nextKerahatChange(after: at("2026-11-08T10:00:00"), minutes: 0))
+    }
+
+    func testTimeWithDative() {
+        XCTAssertEqual(
+            ["08:21", "12:30", "17:50", "13:00", "07:36", "18:09", "12:00", "06:40", "00:00"]
+                .map(timeWithDative),
+            ["08:21'e", "12:30'a", "17:50'ye", "13:00'e", "07:36'ya", "18:09'a", "12:00'ye",
+             "06:40'a", "00:00'a"])
+    }
 }
